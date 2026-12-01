@@ -13,7 +13,7 @@ export class AuthController {
     @n.HttpCode(200)
     login(
     @n.Body()
-    d: Login, 
+    d: Login,
     @n.Req()
     r: any) {
         const now = Date.now();
@@ -33,7 +33,7 @@ export class AuthController {
     @n.Post('accounts')
     async create(
     @n.Req()
-    r: any, 
+    r: any,
     @n.Body()
     d: Account) { await this.api.identity(r, ['admin']); return this.api.account(d); }
 }
