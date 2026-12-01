@@ -2,7 +2,7 @@
 
 **Genesis L. Narito | BSIT 4-A | ITEC 116**
 
-[Submission PDF](EduTrack_Documentation.pdf) | [Local setup](../README.md)
+[Architecture and handoff](ARCHITECTURE.md) | [Local setup](../README.md)
 
 ## Table of contents
 
@@ -59,7 +59,7 @@ This is a backend prototype. It has no web frontend or email delivery. The local
 flowchart LR
     Client[Postman or web client] --> Controller[NestJS controller]
     Controller --> Service[ApiService]
-    Service --> Repository[TypeORM repository]
+    Service --> Repository[ApiRepository]
     Repository --> Database[(MySQL or XAMPP MariaDB)]
 ```
 
@@ -71,7 +71,7 @@ flowchart LR
 | Controller | Maps routes and invokes authentication and permission checks. |
 | DTO and validation pipe | Reject invalid values and unexpected fields. |
 | ApiService | Applies access rules and coordinates database operations. |
-| TypeORM and database | Map records to tables and enforce relational constraints. |
+| ApiRepository, TypeORM and database | Map records to tables and enforce relational constraints. |
 
 ### 3.2 Example request flow
 
@@ -139,7 +139,7 @@ Passwords use salted Argon2id. Login returns an HS256 JWT valid for 15 minutes; 
 
 ## 7. Backend Implementation
 
-[Source](../src/main.ts) contains the NestJS controllers, DTOs, TypeORM entity schemas, and shared service. Schema synchronization is disabled; initialize the database with the SQL script. Load credentials and JWT settings from a local, untracked `.env`.
+[Application module](../src/app.module.ts) wires separate controllers, DTOs, entity schemas, services, and repositories. Schema synchronization is disabled; initialize the database with the SQL script. Load credentials and JWT settings from a local, untracked `.env`.
 
 ## 8. API Testing and Validation
 
@@ -149,7 +149,7 @@ Start the server, log in, create/read/update/delete a disposable student, trace 
 
 ### 8.2 Validation checks
 
-Six requests from the [Postman collection](../postman/EduTrack.postman_collection.json) passed via Newman against XAMPP MariaDB 10.4.32: login, student CRUD, and the missing-token check. Separate HTTP checks confirmed 400 for an invalid year level and 404 after deletion. The Newman run was a demo subset. The separate [automated smoke test](../scripts/smoke.cjs) exercised all 36 routes against the same database and passed seven negative checks for authentication, permissions, validation, conflict, and missing records.
+Previous project notes reported six requests from the [Postman collection](../postman/EduTrack.postman_collection.json) passing via Newman against XAMPP MariaDB 10.4.32: login, student CRUD, and the missing-token check. Separate HTTP checks confirmed 400 for an invalid year level and 404 after deletion. The Newman run was a demo subset. The separate [automated smoke test](../scripts/smoke.cjs) exercised all 36 routes against the same database and passed seven negative checks for authentication, permissions, validation, conflict, and missing records.
 
 ### 8.3 Data-flow explanation for presentation
 
@@ -157,11 +157,11 @@ Show `StudentsController`, the save method in `ApiService`, the students entity 
 
 ## 9. Conclusion
 
-EduTrack implements the attendance and grade workflows proposed in Labs 03?06 and demonstrates an authenticated CRUD sequence against XAMPP.
+EduTrack implements the attendance and grade workflows proposed in Labs 03–06 and demonstrates an authenticated CRUD sequence against XAMPP.
 
 ## 10. References
 
-- Genesis L. Narito, *Laboratory Activities 03?06: EduTrack*.
+- Genesis L. Narito, *Laboratory Activities 03–06: EduTrack*.
 - [NestJS documentation](https://docs.nestjs.com/)
 - [TypeORM documentation](https://typeorm.io/)
 - [RFC 7519: JSON Web Token](https://www.rfc-editor.org/rfc/rfc7519)
@@ -170,11 +170,16 @@ EduTrack implements the attendance and grade workflows proposed in Labs 03?06 an
 
 ### A. Deliverable checklist
 
-- [x] GitHub source code
-- [x] Technical documentation PDF
+- [x] Local source code (publish the repository separately)
+- [x] Technical documentation in Markdown
+- [ ] Export documentation to PDF if required by the submission portal
 - [x] SQL and Postman files
 - [ ] Narrated demo recording and shareable link
 
 ### B. Future improvements
 
 Add email delivery, deploy behind HTTPS, and expand automated coverage to role permissions and attendance/grade workflows.
+
+### C. Refactor verification
+
+Run `npm test` for deterministic in-memory regression checks and NestJS dependency-injection verification. All 36 route metadata entries are counted; representative CRUD, validation, permissions, pagination, and report workflows are exercised. This is not a live database or end-to-end HTTP test. Run the existing smoke script against a disposable MySQL instance for integration evidence. See [architecture](ARCHITECTURE.md).

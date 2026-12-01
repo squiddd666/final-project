@@ -1,0 +1,1 @@
+export const ids: Record<string, string> = { "students": "studentId", "teachers": "teacherId", "courses": "courseId", "enrollments": "enrollmentId", "attendances": "attendanceId", "grades": "gradeId" };
